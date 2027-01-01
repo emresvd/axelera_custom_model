@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  custom_model_app:
+    build: .
+    container_name: axelera_custom_model_container
+    volumes:
+      # Mount the current directory to /app for development convenience
+      - .:/app
+      
+      # In a real scenario, you can also mount video or model directories:
+      # - ./models:/app/models
+      # - ./nuscenes_data:/app/nuscenes_data
+      
+    # If the Metis card (a PCIe-based AI accelerator) is connected to the host,
+    # you need to pass the device through into the container. For example:
+    # devices:
+    #   - "/dev/bus/pci:/dev/bus/pci" # Or whichever device file is specific to the card (e.g., /dev/axelera0)
+    
+    # For IPC (Inter-Process Communication) optimization:
+    ipc: host

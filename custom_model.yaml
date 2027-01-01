@@ -1,0 +1,33 @@
+models:
+  custom_metrobus_detector:
+    task: "object_detection"
+    # File path to your custom-trained model (ONNX, PT, etc.)
+    weight_path: "./models/my_custom_model.onnx" 
+    
+    # Model input dimensions [Batch_Size, Channel, Height, Width]
+    input_shape: [1, 3, 640, 640]
+    
+    # Number of classes to detect (e.g., 1 for bus/metrobus only, 80 for COCO)
+    num_classes: 80 
+    
+    # Dataset for INT8 calibration
+    dataset:
+      # Directory containing representative images used to learn the data distribution
+      # to minimize accuracy loss when compressing (quantizing) the model from FP32 to INT8
+      calibration_dataset_path: "nuscenes_data/samples/CAM_FRONT"
+      
+    # Steps applied to the camera image before and after model inference (Pre/Post-processing)
+    pipeline:
+      preprocessing:
+        - Resize: 
+            width: 640
+            height: 640
+            keep_ratio: true # Resize with letterbox (black padding) without distorting the aspect ratio
+        - Normalize: 
+            mean: [0.0, 0.0, 0.0]
+            std: [1.0, 1.0, 1.0]
+      postprocessing:
+        - Decode: {} # Convert raw network vector outputs into bounding boxes
+        - NMS:       # Keep only the highest-scoring box among overlapping detections (Non-Maximum Suppression)
+            iou_threshold: 0.45
+            score_threshold: 0.25
